@@ -1,0 +1,6 @@
+name            = "meridian-webhook"
+main            = "src/worker.js"
+compatibility_date = "2025-06-05"
+
+[observability]
+enabled = true
