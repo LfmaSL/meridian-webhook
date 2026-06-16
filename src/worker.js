@@ -6,8 +6,8 @@
  *
  * Required secrets (set via `wrangler secret put`):
  *   PADDLE_WEBHOOK_SECRET, PADDLE_API_KEY,
- *   BASE_PRICE_ID, FULL_PRICE_ID,
- *   FULL_UPDATES_BUNDLE_PRICE_ID, UPDATES_SUB_PRICE_ID,
+ *   ESSENTIAL_PRICE_ID, PLUS_PRICE_ID,
+ *   PLUS_UPDATES_BUNDLE_PRICE_ID, UPDATES_SUB_PRICE_ID,
  *   LICENSE_PRIVATE_KEY (PEM), RESEND_API_KEY, FROM_EMAIL
  */
 
@@ -76,19 +76,19 @@ async function handleSubscriptionRenewed(data, env) {
   if (!email) return;
 
   const updateSubExp = isoDatePlusOneYear();
-  const licenseKey   = await signJwt({ sub: email, tier: 'full', updateSubExp }, env.LICENSE_PRIVATE_KEY);
-  await sendLicenseEmail(email, licenseKey, 'full', env, updateSubExp);
+  const licenseKey   = await signJwt({ sub: email, tier: 'plus', updateSubExp }, env.LICENSE_PRIVATE_KEY);
+  await sendLicenseEmail(email, licenseKey, 'plus', env, updateSubExp);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function resolveTier(priceId, env) {
-  if (priceId === env.BASE_PRICE_ID)
-    return { tier: 'base' };
-  if (priceId === env.FULL_PRICE_ID)
-    return { tier: 'full' };
-  if (priceId === env.FULL_UPDATES_BUNDLE_PRICE_ID)
-    return { tier: 'full', updateSubExp: isoDatePlusOneYear() };
+  if (priceId === env.ESSENTIAL_PRICE_ID)
+    return { tier: 'essential' };
+  if (priceId === env.PLUS_PRICE_ID)
+    return { tier: 'plus' };
+  if (priceId === env.PLUS_UPDATES_BUNDLE_PRICE_ID)
+    return { tier: 'plus', updateSubExp: isoDatePlusOneYear() };
   return null;
 }
 
@@ -165,7 +165,7 @@ async function hmacSha256(secret, message) {
 // ── Email delivery via Resend ─────────────────────────────────────────────────
 
 async function sendLicenseEmail(to, licenseKey, tier, env, updateSubExp) {
-  const tierLabel = tier === 'full' ? 'Full' : 'Base';
+  const tierLabel = tier === 'plus' ? 'Plus' : 'Essential';
   const updateLine = updateSubExp
     ? `<p>Your update subscription is active until <strong>${updateSubExp}</strong>.</p>`
     : '';
